@@ -53,6 +53,12 @@ done
 ./contrib/download_prerequisites
 test $? -eq 0 || exit $?
 ./contrib/gcc_update --touch
+# gcc_update does not cover the bundled gettext: re-touch its autotools outputs in
+# dependency order so make never reruns aclocal/automake (often absent or a different version).
+if [ -d gettext ]; then
+  find -L gettext -name aclocal.m4 -exec touch {} +
+  find -L gettext \( -name configure -o -name config.h.in -o -name Makefile.in \) -exec touch {} +
+fi
 cd "${CUR_DIR}/${BUILD_DIR}" 2>/dev/null || cd "${BUILD_DIR}" 
 
 
